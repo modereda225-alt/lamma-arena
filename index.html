@@ -17,6 +17,13 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script>
+document.querySelector('#start').addEventListener('click',()=>{
+  window.__gameStarted=true;
+  const intro=document.querySelector('#intro');
+  if(intro){intro.style.opacity='0';setTimeout(()=>intro.remove(),700);}
+});
+</script>
+<script>
 window.addEventListener('error',e=>{const s=document.querySelector('#status');if(s)s.textContent='GAME ERROR: '+(e.message||'script failed');});
 window.addEventListener('unhandledrejection',e=>{const s=document.querySelector('#status');if(s)s.textContent='LOAD ERROR: '+(e.reason?.message||'module failed');});
 </script>
@@ -54,7 +61,7 @@ addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domEl
 const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyId=null;joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});function moveJoy(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joyVec={x:Math.cos(a)*len/42,y:Math.sin(a)*len/42};stick.style.transform=`translate(${joyVec.x*35}px,${joyVec.y*35}px)`}function endJoy(){joyId=null;joyVec={x:0,y:0};stick.style.transform=''}
 joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 let lookX=null;const look=document.querySelector('#look');look.addEventListener('pointerdown',e=>{lookX=e.clientX;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(lookX!==null){yaw-=(e.clientX-lookX)*.006;pitch=Math.max(-.4,Math.min(.35,pitch-(e.movementY||0)*.002));lookX=e.clientX}});look.addEventListener('pointerup',()=>lookX=null);
-document.querySelector('#start').onclick=()=>{started=true;window.__gameStarted=true;document.querySelector('#intro').style.opacity='0';setTimeout(()=>document.querySelector('#intro')?.remove(),700);if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock()};
+document.querySelector('#start').addEventListener('click',()=>{started=true;if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock()});
 const clock=new THREE.Clock();let distance=0;
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);if(started){let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyVec.y;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyVec.x;let speed=(keys.shift?9:5)*dt;let dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;player.position.x+=dx;player.position.z-=dz;player.position.x=THREE.MathUtils.clamp(player.position.x,-8,8);player.position.z=Math.max(-175,Math.min(12,player.position.z));if(Math.abs(forward)+Math.abs(side)>.05)player.rotation.y=Math.atan2(dx,-dz);distance=Math.max(0,5-player.position.z);document.querySelector('#status').innerHTML='SECTOR 07 · NIGHT<br> SIGNAL: '+Math.min(100,Math.round(distance/1.5))+'%';}
 let target=new THREE.Vector3(player.position.x,1.55,player.position.z);let camDist=5.2;let desired=new THREE.Vector3(target.x-Math.sin(yaw)*camDist,target.y+1.0+pitch*3,target.z+Math.cos(yaw)*camDist);camera.position.lerp(desired,.12);camera.lookAt(target.x,target.y+.15,target.z-2);beacon.intensity=55+Math.sin(clock.elapsedTime*2)*15;orb.scale.setScalar(1+Math.sin(clock.elapsedTime*2)*.08);renderer.render(scene,camera)}
