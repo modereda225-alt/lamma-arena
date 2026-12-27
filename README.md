@@ -1,23 +1,22 @@
-# SHADOW DISTRICT
+# PROJECT UNKNOWN
 
-An original third-person 3D survival/adventure prototype built for mobile and desktop browsers.
+لعبة بقاء ثلاثية الأبعاد بمنظور الشخص الثالث، تُطوَّر انطلاقًا من مشروع SHADOW DISTRICT السابق مع الحفاظ على تاريخه في المستودع.
 
-## Play
-Enable GitHub Pages for this repository:
-**Settings → Pages → Deploy from a branch → main → /(root) → Save**
+## النسخة التطويرية الحالية
+- مدينة مهجورة قابلة للاستكشاف في مساحة مفتوحة.
+- تحكم منظور الشخص الثالث ولوحة تحكم لمس للموبايل.
+- أعداء زومبي وعصابات بشرية بسلوك مطاردة وهجوم أولي.
+- إطلاق نار وذخيرة وصحة وعدّاد قتلى.
+- صناديق مؤن ومهمة إخلاء متعددة الأهداف.
+- إضاءة وضباب ومبانٍ وسيارات مهجورة وحطام شوارع.
 
-Then open:
+## تجربة اللعبة
+بعد تفعيل GitHub Pages على فرع `project-unknown-dev` من مجلد الجذر:
 https://modereda225-alt.github.io/lamma-arena/
 
-## Controls
-- Desktop: WASD / arrow keys to move, mouse to look, Shift to run. Click the game to lock the mouse.
-- Mobile: left virtual stick to move, drag the right side to look.
+## التحكم
+- الكمبيوتر: WASD أو الأسهم للحركة، Shift للجري، الماوس للنظر، والنقر لإطلاق النار.
+- الهاتف: العصا اليسرى للحركة، السحب في يمين الشاشة للنظر، وزر «إطلاق».
 
-## Current prototype
-- Procedural abandoned city block, road, street lighting, fog and distant signal tower.
-- Third-person camera and movement.
-- Rigged character model loaded from the Three.js examples CDN, with a local primitive fallback.
-- Touch controls and a mission intro screen.
-
-## Notes
-This is an early playable prototype, not a finished commercial game. It requires an internet connection for Three.js and the character model. The project uses Three.js via jsDelivr.
+## ملاحظات التطوير
+هذه نسخة لعب أولية قابلة للتجربة وليست لعبة AAA مكتملة. المشهد الحالي يستخدم مجسمات إجرائية؛ الوصول إلى واقعية سينمائية يتطلب إضافة أصول بشرية وبيئية عالية الجودة، أنيميشن احترافي، مؤثرات صوتية، وتحسينات أداء واختبارات فعلية على Android. لا يُدَّعى أن هذه العناصر اكتملت بعد.

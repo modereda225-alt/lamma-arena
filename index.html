@@ -1,61 +1,84 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#07131c"><title>SHADOW DISTRICT</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101713"><title>PROJECT UNKNOWN</title>
 <style>
-*{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#08141d}#game{display:block;touch-action:none}
-#status{position:fixed;z-index:5;top:12px;left:12px;right:12px;color:#fff;font:14px Arial;text-align:center;text-shadow:0 2px 5px #000;pointer-events:none}
-#hud{position:fixed;z-index:4;top:12px;left:12px;color:white;font:12px Arial;background:#081923d9;padding:10px;border:1px solid #6bdac477;border-radius:10px;direction:ltr;pointer-events:none}
-#intro{position:fixed;z-index:10;inset:0;background:linear-gradient(130deg,#06111af5,#14343bea);display:grid;place-items:center;padding:18px;color:white;font:15px Arial}
-.panel{width:min(440px,95%);background:#0b202c;border:1px solid #70ddc488;border-radius:18px;padding:25px;box-shadow:0 20px 70px #0009}.panel small{color:#7be0cb;letter-spacing:2px}.panel h1{font-size:42px;line-height:1;margin:15px 0}.panel p{line-height:1.8;color:#d1e0e2}.panel button{width:100%;padding:16px;border:0;border-radius:10px;background:#7be0cb;color:#06202a;font-weight:bold;font-size:16px}
-#joy{display:none;position:fixed;z-index:6;bottom:22px;left:18px;width:125px;height:125px;border-radius:50%;border:2px solid #b8e9dc88;background:#102b3988;touch-action:none}#stick{position:absolute;left:38px;top:38px;width:46px;height:46px;border-radius:50%;background:#82e4d3}
-#look{display:none;position:fixed;z-index:3;right:0;bottom:0;width:55%;height:65%;touch-action:none}
-@media(pointer:coarse){#joy,#look{display:block}}
-</style></head><body><canvas id="game"></canvas><div id="status">جارٍ تجهيز المدينة ثلاثية الأبعاد…</div><div id="hud">HEALTH <b id="hp">100</b> · CELLS <b id="count">0/3</b></div><div id="joy"><div id="stick"></div></div><div id="look"></div>
-<div id="intro"><div class="panel"><small>3D SURVIVAL EXPERIENCE</small><h1>SHADOW<br>DISTRICT</h1><p>مدينة مهجورة ومهمة إنقاذ. اجمع 3 خلايا طاقة، تفادى طائرات الحراسة، ثم شغّل برج الإشارة.</p><p>الموبايل: العصا اليسرى للحركة واسحب يمين الشاشة للنظر.<br>الكمبيوتر: WASD أو الأسهم، وShift للجري.</p><button id="start" disabled>جارٍ تحميل اللعبة…</button></div></div>
+*{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#101713}#game{display:block;touch-action:none}
+#top{position:fixed;z-index:4;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font:12px Arial;color:#f4f0e5;text-shadow:0 2px 4px #000}
+.hud{background:#101b18d9;border:1px solid #a5b49b66;border-radius:10px;padding:9px 11px;min-width:100px}
+#mission{position:fixed;z-index:4;top:76px;right:10px;background:#101b18d9;border:1px solid #a5b49b66;border-radius:10px;padding:9px 12px;color:#f4f0e5;font:12px Arial;line-height:1.7;pointer-events:none}
+#status{position:fixed;z-index:4;top:10px;left:50%;transform:translateX(-50%);color:#f3e8d0;font:13px Arial;text-shadow:0 2px 5px #000;pointer-events:none;white-space:nowrap}
+#intro{position:fixed;z-index:10;inset:0;background:linear-gradient(135deg,#09100df5,#27352bea);display:grid;place-items:center;padding:18px;color:#f5f1e7;font:15px Arial}
+.panel{width:min(470px,95%);background:#111c18;border:1px solid #b69a6577;border-radius:18px;padding:24px;box-shadow:0 20px 70px #000b}
+.panel small{color:#d8b66a;letter-spacing:3px}.panel h1{font-size:38px;line-height:1;margin:15px 0}.panel p{line-height:1.8;color:#d5d8cd}.panel button,#fire{border:0;border-radius:10px;background:#d8b66a;color:#171a14;font-weight:bold;font-size:16px;padding:14px 20px}
+.panel button{width:100%}
+#joy{display:none;position:fixed;z-index:6;bottom:22px;left:18px;width:125px;height:125px;border-radius:50%;border:2px solid #d8c99a88;background:#1d2a2388;touch-action:none}
+#stick{position:absolute;left:38px;top:38px;width:46px;height:46px;border-radius:50%;background:#d8b66a}
+#look{display:none;position:fixed;z-index:3;right:0;bottom:0;width:55%;height:68%;touch-action:none}
+#fire{display:none;position:fixed;z-index:7;bottom:35px;right:24px;width:76px;height:76px;border-radius:50%;padding:0;box-shadow:0 4px 18px #0009}
+@media(pointer:coarse){#joy,#look,#fire{display:block}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="top"><div class="hud">❤️ <b id="hp">100</b><br>🔫 <b id="ammo">30</b></div><div class="hud">KILLS <b id="kills">0</b><br>SUPPLIES <b id="supplies">0/3</b></div></div>
+<div id="status">المدينة الميتة — ابحث عن الناجين</div><div id="mission">المهمة الرئيسية<br>اجمع 3 مؤن<br>اقضِ على 8 أعداء<br>وصل إلى نقطة الإخلاء</div>
+<div id="joy"><div id="stick"></div></div><div id="look"></div><button id="fire">إطلاق</button>
+<div id="intro"><div class="panel"><small>OPEN WORLD SURVIVAL</small><h1>PROJECT<br>UNKNOWN</h1><p>استيقظت في مدينة سقطت منذ أسابيع. الزومبي يملؤون الشوارع، وعصابات الناجين تسيطر على المناطق الآمنة. اجمع المؤن، دافع عن نفسك، وابحث عن طريق للخروج.</p><p>الهاتف: العصا اليسرى للحركة، اسحب يمين الشاشة لتدوير الكاميرا، وزر إطلاق للنيران.<br>الكمبيوتر: WASD للحركة، الماوس للنظر، انقر للإطلاق، وShift للجري.</p><button id="start" disabled>جارٍ تحميل عالم اللعبة…</button></div></div>
 <script>
 (function(){
 const status=document.getElementById('status'),start=document.getElementById('start');
-function load(url,fail,done){const s=document.createElement('script');s.src=url;s.onload=()=>{if(window.BABYLON){if(done)done();else boot()}else fail()};s.onerror=fail;document.head.appendChild(s)}
-function boot(){try{const B=window.BABYLON,canvas=document.getElementById('game'),engine=new B.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,powerPreference:'low-power'});engine.setHardwareScalingLevel(Math.max(1,devicePixelRatio/1.4));
-const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.018,.035,.05,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.007;scene.fogColor=new B.Color3(.09,.14,.17);
-const hemi=new B.HemisphericLight('sky',new B.Vector3(0,1,0),scene);hemi.intensity=.85;const sun=new B.DirectionalLight('moon',new B.Vector3(-.5,-1,.3),scene);sun.intensity=.65;
-function mat(n,c,e){let m=new B.StandardMaterial(n,scene);m.diffuseColor=B.Color3.FromHexString(c);if(e)m.emissiveColor=B.Color3.FromHexString(e);return m}
-const groundMat=mat('ground','#303b3c'),roadMat=mat('asphalt','#202a31'),concrete=[mat('stone','#536067'),mat('stone2','#414e56'),mat('stone3','#5a514a')],glass=mat('glass','#1e3b49'),lit=mat('lit windows','#a77b50','#382311'),metal=mat('metal','#3a474d'),cyan=mat('cyan','#68e5cf','#38bda9'),danger=mat('danger','#b84b40','#5b1c18');
-function cube(n,w,h,d,x,y,z,m){let o=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.material=m;return o}
-let ground=B.MeshBuilder.CreateGround('district',{width:180,height:260},scene);ground.position.z=-100;ground.material=groundMat;let road=B.MeshBuilder.CreateGround('road',{width:13,height:250},scene);road.position.set(0,.02,-100);road.material=roadMat;
-for(let z=5;z>-240;z-=15)cube('road stripe',.12,.03,5,0,.04,z,metal);
-function building(x,z,w,h,d,index){cube('abandoned building',w,h,d,x,h/2,z,concrete[index%3]);cube('roof edge',w+.25,.3,d+.25,x,h,z,metal);let rows=Math.min(5,Math.floor(h/4)),cols=Math.min(3,Math.floor(w/3));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let xx=x-w/2+1.5+c*(w-3)/Math.max(1,cols-1),yy=2.5+r*3.5;cube('window',1.05,1.35,.08,xx,yy,z-d/2-.06,(r+c+index)%6===0?lit:glass)}}
-for(let i=0;i<7;i++){let z=-i*31;building(-13,z,8,14+(i%3)*5,9,i);building(13,z-13,9,18+(i%4)*4,10,i+1)}
-for(let z=0;z>-205;z-=35)for(let side of [-1,1]){let x=side*7.4,p=B.MeshBuilder.CreateCylinder('lamp post',{height:4.5,diameter:.12},scene);p.position.set(x,2.25,z);p.material=metal;let bulb=B.MeshBuilder.CreateSphere('lamp bulb',{diameter:.3},scene);bulb.position.set(x,4.5,z);bulb.material=lit;let l=new B.PointLight('street glow',bulb.position,scene);l.diffuse=new B.Color3(1,.57,.3);l.intensity=.28;l.range=10}
-for(let i=0;i<18;i++){let r=cube('rubble',.4+Math.random()*.6,.14,.4,(Math.random()-.5)*11,.08,-Math.random()*190,concrete[i%3]);r.rotation.y=Math.random()*3}
-let tower=B.MeshBuilder.CreateCylinder('radio tower',{height:24,diameter:.8,tessellation:7},scene);tower.position.set(2,12,-218);tower.material=metal;let beacon=B.MeshBuilder.CreateSphere('beacon',{diameter:1.5},scene);beacon.position.set(2,25,-218);beacon.material=cyan;let beaconLight=new B.PointLight('beacon glow',beacon.position,scene);beaconLight.diffuse=new B.Color3(.1,1,.8);beaconLight.intensity=2;beaconLight.range=28;
-let player=new B.TransformNode('player',scene);player.position.set(0,0,4);let torso=B.MeshBuilder.CreateCapsule('survivor jacket',{height:1.25,radius:.31},scene);torso.parent=player;torso.position.y=1;torso.material=mat('jacket','#294553');let head=B.MeshBuilder.CreateSphere('head',{diameter:.44,segments:10},scene);head.parent=player;head.position.y=1.85;head.material=mat('skin','#98745e');let legs=[];for(let side of [-1,1]){let leg=B.MeshBuilder.CreateCapsule('leg',{height:.8,radius:.14},scene);leg.parent=player;leg.position.set(side*.17,.35,0);leg.material=mat('pants','#202c36');legs.push(leg)}
-const fallbackBody=[torso,head,...legs];
-// Replace the placeholder capsule with a textured tactical soldier model (CC0 asset).
-B.SceneLoader.ImportMeshAsync('', 'https://mint.gg/free-3d-models/download/', 'special-forces-soldier.glb', scene).then(result=>{
- const soldierRoot=new B.TransformNode('realistic tactical soldier',scene);soldierRoot.parent=player;soldierRoot.scaling.setAll(.94);
- result.meshes.forEach(mesh=>{if(!mesh.parent)mesh.parent=soldierRoot});
- fallbackBody.forEach(mesh=>mesh.setEnabled(false));
- status.textContent='تم تحميل شخصية الجندي الواقعية';
-}).catch(err=>{console.warn('Soldier model could not load:',err);status.textContent='تعذر تحميل الشخصية الخارجية — تعمل الشخصية الاحتياطية';});
-let cells=[],positions=[[-3,-48],[3,-112],[-2,-174]];positions.forEach((p,i)=>{let root=new B.TransformNode('cell',scene);root.position.set(p[0],1.1,p[1]);let core=B.MeshBuilder.CreatePolyhedron('energy cell',{type:1,size:.7},scene);core.parent=root;core.material=cyan;let ring=B.MeshBuilder.CreateTorus('cell ring',{diameter:1.5,thickness:.07},scene);ring.parent=root;ring.rotation.x=Math.PI/2;ring.material=cyan;cells.push({root,got:false})});
-let droneRoot=new B.TransformNode('patrol drone',scene),drone=B.MeshBuilder.CreateSphere('drone',{diameter:1.1,segments:10},scene);drone.parent=droneRoot;drone.material=danger;let droneLight=new B.PointLight('drone light',droneRoot.position,scene);droneLight.diffuse=new B.Color3(1,.1,.05);droneLight.intensity=.6;droneLight.range=8;
-let camera=new B.FreeCamera('follow',new B.Vector3(0,4,11),scene);scene.activeCamera=camera;let yaw=0,keys={},joyX=0,joyY=0,started=false,health=100,collected=0,lastHit=0,won=false;
-const hp=document.getElementById('hp'),count=document.getElementById('count'),intro=document.getElementById('intro');
-function end(title,msg){if(won)return;won=true;intro.style.display='grid';intro.innerHTML='<div class="panel"><small>MISSION REPORT</small><h1>'+title+'</h1><p>'+msg+'</p><button onclick="location.reload()">العب من جديد</button></div>'}
-function hud(){hp.textContent=health;count.textContent=collected+'/3'}
-start.disabled=false;start.textContent='ابدأ اللعبة';start.onclick=()=>{started=true;intro.style.display='none';status.textContent='المهمة: اجمع خلايا الطاقة الثلاثة'};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function load(url,fail,done){const s=document.createElement('script');s.src=url;s.onload=()=>window.BABYLON?done():fail();s.onerror=fail;document.head.appendChild(s)}
+function boot(){try{
+const B=window.BABYLON,canvas=document.getElementById('game');
+const engine=new B.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,powerPreference:'high-performance',adaptToDeviceRatio:true});
+engine.setHardwareScalingLevel(Math.max(1,devicePixelRatio/1.5));
+const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.055,.075,.065,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0035;scene.fogColor=new B.Color3(.12,.15,.12);
+const hemi=new B.HemisphericLight('overcast sky',new B.Vector3(0,1,0),scene);hemi.intensity=.8;
+const sun=new B.DirectionalLight('late afternoon',new B.Vector3(-.4,-1,.25),scene);sun.position.set(-30,60,-20);sun.intensity=1.05;
+const shadows=new B.ShadowGenerator(1024,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=16;
+function mat(n,c,rough=.9,em=null){const m=new B.StandardMaterial(n,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.12,.12,.12);m.roughness=rough;if(em)m.emissiveColor=B.Color3.FromHexString(em);return m}
+const asphalt=mat('weathered asphalt','#303633'),sidewalk=mat('broken concrete','#68695e'),brick=[mat('old brick','#514b42'),mat('old plaster','#777064'),mat('burned facade','#393c37')],glass=mat('dark broken glass','#253a3a',.25),windowLit=mat('warm window','#b68b51',.5,'#392414'),metal=mat('rusted steel','#3c4640'),foliage=mat('dead foliage','#424a36'),blood=mat('infected skin','#62735c'),cloth=mat('survivor clothes','#343f3b'),banditMat=mat('raider gear','#65503b'),gold=mat('supply glow','#d8b66a',.3,'#66502a'),red=mat('enemy eyes','#b72f25',.3,'#8a130c');
+function box(n,w,h,d,x,y,z,m){const o=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.material=m;o.receiveShadows=true;return o}
+const floor=B.MeshBuilder.CreateGround('city terrain',{width:300,height:360,subdivisions:2},scene);floor.position.z=-120;floor.material=sidewalk;floor.receiveShadows=true;
+const road=B.MeshBuilder.CreateGround('main avenue',{width:18,height:330},scene);road.position.set(0,.025,-120);road.material=asphalt;
+for(let z=35;z>-285;z-=13){box('lane dash',.12,.025,5,0,.05,z,mat('line'+z,'#8d8a73'))}
+function building(x,z,w,h,d,seed){const base=brick[seed%3];const b=box('abandoned building',w,h,d,x,h/2,z,base);shadows.addShadowCaster(b);box('roof parapet',w+.3,.35,d+.3,x,h,z,metal);const rows=Math.min(5,Math.floor(h/3.5)),cols=Math.max(2,Math.floor(w/2.7));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const xx=x-w/2+1.2+c*(w-2.4)/Math.max(1,cols-1),yy=2+r*3.2;const win=box('window frame',.95,1.25,.09,xx,yy,z-d/2-.07,(seed+r+c)%7===0?windowLit:glass);if((seed+r+c)%4===0)box('broken shutter',.12,1.5,.15,xx+.42,yy,z-d/2-.15,metal)}for(let i=0;i<4;i++)box('shop awning',w*.25,.16,1.2,x-w*.32+i*w*.21,2.7,z-d/2-.8, i%2?metal:brick[1]);}
+for(let i=0;i<10;i++){let z=18-i*30;building(-17,z,12,13+(i%4)*4,13,i);building(17,z-13,13,16+(i%3)*5,14,i+1)}
+// Side streets and urban wreckage
+for(let i=0;i<22;i++){let z=10-i*12,x=(i%2?1:-1)*(5+Math.random()*3);let wreck=box('abandoned car',3.2,1.35,5.4,x,.75,z,metal);wreck.rotation.y=(Math.random()-.5)*.35;let roof=box('car roof',2.6,.75,2.5,x,1.75,z-.25,brick[i%3]);roof.rotation.y=wreck.rotation.y}
+for(let i=0;i<65;i++){let x=(Math.random()-.5)*25,z=8-Math.random()*280;if(Math.abs(x)<4)continue;let debris=box('street rubble',.25+Math.random()*.8,.15,.25+Math.random()*.7,x,.1,z,brick[i%3]);debris.rotation.y=Math.random()*3}
+for(let z=8;z>-280;z-=34){for(const side of [-1,1]){let x=side*9.8;const pole=B.MeshBuilder.CreateCylinder('street lamp',{height:6,diameter:.16},scene);pole.position.set(x,3,z);pole.material=metal;const bulb=B.MeshBuilder.CreateSphere('lamp',{diameter:.32},scene);bulb.position.set(x,5.9,z);bulb.material=windowLit;const light=new B.PointLight('street light',bulb.position,scene);light.diffuse=new B.Color3(1,.68,.36);light.intensity=.35;light.range=13}}
+function human(name,x,z,type){const root=new B.TransformNode(name,scene);root.position.set(x,0,z);const skin=type==='zombie'?blood:mat(name+' clothes',type==='raider'?'#594631':'#34413a');const body=B.MeshBuilder.CreateCapsule(name+' torso',{height:1.15,radius:.32},scene);body.parent=root;body.position.y=1.08;body.material=type==='zombie'?blood:skin;const head=B.MeshBuilder.CreateSphere(name+' head',{diameter:.42,segments:12},scene);head.parent=root;head.position.y=1.92;head.material=type==='zombie'?blood:mat(name+' face','#927b65');const pants=mat(name+' pants',type==='raider'?'#292b27':'#252e2a');for(let s of [-1,1]){const leg=B.MeshBuilder.CreateCapsule(name+' leg',{height:.78,radius:.14},scene);leg.parent=root;leg.position.set(s*.17,.39,0);leg.material=pants;const arm=B.MeshBuilder.CreateCapsule(name+' arm',{height:.78,radius:.12},scene);arm.parent=root;arm.position.set(s*.39,1.12,0);arm.rotation.z=s*.22;arm.material=type==='zombie'?blood:skin}if(type==='zombie'){const eye=B.MeshBuilder.CreateSphere('infected eye',{diameter:.075},scene);eye.parent=root;eye.position.set(.12,1.96,-.19);eye.material=red}root.metadata={type,hp:type==='zombie'?55:80,attack:0,dead:false};return root}
+const player=human('player survivor',0,4,'player');player.scaling.setAll(1.02);
+const fallbackPlayer=player;
+let yaw=0,pitch=.12,keys={},joyX=0,joyY=0,started=false,health=100,ammo=30,kills=0,supplies=0,won=false,lastShot=0,damageFlash=0;
+const camera=new B.ArcRotateCamera('third person',Math.PI,1.18,8,new B.Vector3(0,1.3,4),scene);camera.attachControl(canvas,true);camera.lowerRadiusLimit=5;camera.upperRadiusLimit=10;camera.lowerBetaLimit=.75;camera.upperBetaLimit=1.5;camera.panningSensibility=0;camera.wheelPrecision=100;camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput');camera.angularSensibilityX=900;camera.angularSensibilityY=900;
+let enemies=[];for(let i=0;i<13;i++){const type=i%3===0?'raider':'zombie';const x=(Math.random()-.5)*17,z=-18-Math.random()*210;enemies.push({root:human(type+' '+i,x,z,type),type,fireAt:0})}
+const pickups=[];for(let i=0;i<5;i++){let root=new B.TransformNode('supply crate',scene);root.position.set((Math.random()-.5)*12,0,-25-i*43);const crate=box('supply box',.85,.65,.8,root.position.x,.42,root.position.z,metal);const glow=B.MeshBuilder.CreateTorus('supply marker',{diameter:1.5,thickness:.06},scene);glow.position.set(root.position.x,.12,root.position.z);glow.material=gold;pickups.push({root,crate,glow,got:false})}
+const exit=B.MeshBuilder.CreateCylinder('evac beacon',{height:3,diameter:1.4},scene);exit.position.set(0,1.5,-275);exit.material=gold;const exitLight=new B.PointLight('evac glow',exit.position,scene);exitLight.diffuse=new B.Color3(1,.65,.25);exitLight.intensity=2;exitLight.range=22;
+const bullets=[];
+function shoot(){if(!started||won||ammo<=0||performance.now()-lastShot<260)return;lastShot=performance.now();ammo--;document.getElementById('ammo').textContent=ammo;const dir=camera.getForwardRay().direction.normalize();const origin=player.position.add(new B.Vector3(0,1.45,0));const mesh=B.MeshBuilder.CreateSphere('bullet',{diameter:.12},scene);mesh.position.copyFrom(origin);mesh.material=gold;bullets.push({mesh,dir,life:1.3});}
+function updateHud(){document.getElementById('hp').textContent=health;document.getElementById('kills').textContent=kills;document.getElementById('supplies').textContent=supplies+'/3'}
+function finish(title,msg){if(won)return;won=true;intro.style.display='grid';intro.innerHTML='<div class="panel"><small>MISSION REPORT</small><h1>'+title+'</h1><p>'+msg+'</p><button onclick="location.reload()">إعادة المحاولة</button></div>'}
+start.disabled=false;start.textContent='ابدأ النجاة';start.onclick=()=>{started=true;intro.style.display='none';status.textContent='ابقَ حيًا — المدينة لا ترحم';canvas.requestPointerLock?.()};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')shoot()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);canvas.addEventListener('click',()=>{if(started&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();else shoot()});
 const joy=document.getElementById('joy'),stick=document.getElementById('stick'),look=document.getElementById('look');let joyPointer=null,lookX=null;
-function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.min(1,44/Math.max(1,Math.hypot(dx,dy)));joyX=dx*k/44;joyY=dy*k/44;stick.style.transform='translate('+joyX*34+'px,'+joyY*34+'px)'}
+function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.min(1,44/Math.max(1,Math.hypot(dx,dy)));joyX=dx*k/44;joyY=dy*k/44;stick.style.transform='translate('+joyX*34+'px,'+joyY*34+'px)'}
 joy.onpointerdown=e=>{joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)};joy.onpointermove=e=>{if(e.pointerId===joyPointer)joyMove(e)};function joyEnd(){joyPointer=null;joyX=joyY=0;stick.style.transform=''}joy.onpointerup=joyEnd;joy.onpointercancel=joyEnd;
-look.onpointerdown=e=>{lookX=e.clientX;look.setPointerCapture(e.pointerId)};look.onpointermove=e=>{if(lookX!==null){yaw-=(e.clientX-lookX)*.009;lookX=e.clientX}};look.onpointerup=()=>lookX=null;look.onpointercancel=()=>lookX=null;
-scene.onBeforeRenderObservable.add(()=>{let dt=Math.min(engine.getDeltaTime()/1000,.04),t=performance.now();if(started&&!won){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;let speed=(keys.shift?7:4.5)*dt,dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*s)*speed;player.position.x=B.Scalar.Clamp(player.position.x+dx,-7,7);player.position.z=B.Scalar.Clamp(player.position.z+dz,-225,8);if(Math.abs(f)+Math.abs(s)>.05){player.rotation.y=Math.atan2(dx,-dz);legs[0].rotation.x=Math.sin(t*.012)*.25;legs[1].rotation.x=-legs[0].rotation.x}
-cells.forEach(c=>{if(!c.got){c.root.rotation.y+=dt;let d=B.Vector3.Distance(player.position,c.root.position);if(d<2.3){c.got=true;c.root.setEnabled(false);collected++;hud()}}});
-droneRoot.position.set(Math.sin(t*.0008)*4,2.6,-83+Math.sin(t*.0005)*9);droneRoot.rotation.y=t*.001;droneLight.position.copyFrom(droneRoot.position);if(B.Vector3.Distance(player.position,droneRoot.position)<1.6&&t-lastHit>1600){health=Math.max(0,health-20);lastHit=t;hud();if(!health)end('MISSION FAILED','طائرة الحراسة أمسكت بك. حاول مرة أخرى.')}}
-if(collected===3&&B.Vector3.Distance(player.position,new B.Vector3(2,0,-218))<5)end('SIGNAL RESTORED','أحسنت! شغلت برج الإشارة وأنهيت المهمة.');
-let target=new B.Vector3(player.position.x,1.35,player.position.z),desired=new B.Vector3(target.x-Math.sin(yaw)*5.5,target.y+1.8,target.z+Math.cos(yaw)*5.5);camera.position=B.Vector3.Lerp(camera.position,desired,.14);camera.setTarget(new B.Vector3(target.x,target.y,target.z-1.2));beacon.scaling.setAll(1+Math.sin(t*.003)*.08)});
-engine.runRenderLoop(()=>scene.render());addEventListener('resize',()=>engine.resize());status.textContent='المدينة جاهزة — اضغط ابدأ اللعبة';
-}catch(err){status.textContent='خطأ في تشغيل 3D: '+err.message;start.disabled=false;start.textContent='إعادة المحاولة';start.onclick=()=>location.reload();}}
-function failed(){status.textContent='تعذر تحميل محرك 3D. جرّب فتح الرابط بإنترنت ثابت.';start.disabled=false;start.textContent='إعادة التحميل';start.onclick=()=>location.reload()}
-load('https://cdn.babylonjs.com/babylon.js',()=>load('https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js',failed,()=>load('https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js',failed,boot)),()=>load('https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js',failed,boot));
+look.onpointerdown=e=>{lookX={x:e.clientX,y:e.clientY};look.setPointerCapture(e.pointerId)};look.onpointermove=e=>{if(lookX){yaw-=(e.clientX-lookX.x)*.006;pitch=B.Scalar.Clamp(pitch+(e.clientY-lookX.y)*.003,-.2,.45);lookX={x:e.clientX,y:e.clientY}}};look.onpointerup=()=>lookX=null;look.onpointercancel=()=>lookX=null;document.getElementById('fire').onpointerdown=e=>{e.preventDefault();shoot()};
+scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.04),now=performance.now();if(!started||won)return;
+let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;const moving=Math.abs(f)+Math.abs(s)>.05;const speed=(keys.shift?7:4.3)*dt;const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*s)*speed;player.position.x=B.Scalar.Clamp(player.position.x+dx,-12,12);player.position.z=B.Scalar.Clamp(player.position.z+dz,-295,18);if(moving)player.rotation.y=Math.atan2(dx,-dz);
+camera.alpha=yaw+Math.PI;camera.beta=B.Scalar.Clamp(1.18-pitch,.78,1.48);camera.target.copyFrom(player.position.add(new B.Vector3(0,1.35,0)));
+pickups.forEach(p=>{if(!p.got){p.glow.rotation.y+=dt;if(B.Vector3.Distance(player.position,p.root.position)<2.2){p.got=true;p.crate.setEnabled(false);p.glow.setEnabled(false);supplies++;updateHud();status.textContent='تم جمع المؤن — ابحث عن المزيد'}}});
+enemies.forEach(e=>{if(e.root.metadata.dead)return;const d=B.Vector3.Distance(player.position,e.root.position);const toward=player.position.subtract(e.root.position);if(d>1.7){toward.y=0;toward.normalize();const sp=e.type==='zombie'?1.45:1.15;e.root.position.addInPlace(toward.scale(sp*dt));e.root.rotation.y=Math.atan2(toward.x,toward.z)}if(e.type==='zombie'&&d<1.8&&now-e.root.metadata.attack>1100){health=Math.max(0,health-9);e.root.metadata.attack=now;updateHud()}if(e.type==='raider'&&d<23&&now-e.fireAt>1900){e.fireAt=now;if(Math.random()<.48){health=Math.max(0,health-7);updateHud()}}});
+bullets.forEach((b,i)=>{b.mesh.position.addInPlace(b.dir.scale(34*dt));b.life-=dt;for(const e of enemies){if(!e.root.metadata.dead&&B.Vector3.Distance(b.mesh.position,e.root.position.add(new B.Vector3(0,1,0)))<1.15){e.root.metadata.hp-=35;b.life=0;if(e.root.metadata.hp<=0){e.root.metadata.dead=true;e.root.setEnabled(false);kills++;updateHud()}break}}if(b.life<=0){b.mesh.dispose();bullets.splice(i,1)}});
+if(health<=0)finish('انتهت الرحلة','لم تنجُ هذه المرة. حاول من جديد، واجمع المؤن قبل مواجهة العصابات.');
+if(supplies>=3&&kills>=8&&B.Vector3.Distance(player.position,exit.position)<5)finish('تم الإخلاء','نجوت من المدينة. لكن الإشارة التي أرسلتها كشفت شيئًا آخر...');
+});
+engine.runRenderLoop(()=>scene.render());addEventListener('resize',()=>engine.resize());status.textContent='العالم جاهز — اضغط ابدأ النجاة';
+}catch(err){status.textContent='تعذر تشغيل العالم: '+err.message;start.disabled=false;start.textContent='إعادة المحاولة';start.onclick=()=>location.reload()}}
+function failed(){status.textContent='تعذر تحميل محرك 3D. تأكد من اتصال الإنترنت.';start.disabled=false;start.textContent='إعادة التحميل';start.onclick=()=>location.reload()}
+load('https://cdn.babylonjs.com/babylon.js',()=>load('https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js',failed,boot),boot);
 })();
 </script></body></html>
