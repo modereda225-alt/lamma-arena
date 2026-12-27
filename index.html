@@ -16,9 +16,12 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
+<script>
+window.addEventListener('error',e=>{const s=document.querySelector('#status');if(s)s.textContent='GAME ERROR: '+(e.message||'script failed');});
+window.addEventListener('unhandledrejection',e=>{const s=document.querySelector('#status');if(s)s.textContent='LOAD ERROR: '+(e.reason?.message||'module failed');});
+</script>
 <script type="module">
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8294a3);scene.fog=new THREE.FogExp2(0x8294a3,.018);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
@@ -38,17 +41,20 @@ let seed=1;for(let z=12;z>-190;z-=18){building(-12-(seed%3)*2,z,8+seed%4,12+(see
 for(let i=0;i<34;i++){let x=(Math.random()-.5)*13,z=-Math.random()*170;let lamp=new THREE.Group();let pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,5,8),new THREE.MeshStandardMaterial({color:0x252c31}));pole.position.y=2.5;lamp.add(pole);let bulb=new THREE.PointLight(0xffc58b,8,13);bulb.position.y=4.9;lamp.add(bulb);lamp.position.set(x,0,z);scene.add(lamp)}
 // Distant objective beacon
 const tower=new THREE.Group();let shaft=new THREE.Mesh(new THREE.CylinderGeometry(.45,.8,24,8),new THREE.MeshStandardMaterial({color:0x59636b,metalness:.45,roughness:.6}));shaft.position.y=12;tower.add(shaft);let beacon=new THREE.PointLight(0x45e7dc,65,70);beacon.position.y=26;tower.add(beacon);let orb=new THREE.Mesh(new THREE.SphereGeometry(.8,20,20),new THREE.MeshBasicMaterial({color:0x70fff0}));orb.position.y=26;tower.add(orb);tower.position.set(2,0,-150);scene.add(tower);
-// Character model: load a rigged human model; use a capsule fallback if the model cannot load.
-let player=new THREE.Group();scene.add(player);let mixer=null;let loaded=false;
-const loader=new GLTFLoader();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{const model=g.scene;model.scale.setScalar(.9);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});player.add(model);if(g.animations.length){mixer=new THREE.AnimationMixer(model);const idle=g.animations.find(a=>a.name.toLowerCase().includes('idle'))||g.animations[0];mixer.clipAction(idle).play()}loaded=true},undefined,()=>{const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.95,6,10),new THREE.MeshStandardMaterial({color:0x293d4b,roughness:.8}));body.position.y=1.05;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshStandardMaterial({color:0xb58c70}));head.position.y=1.85;player.add(head)});
+// Stable built-in player model; avoids an external GLB request blocking startup.
+let player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.95,6,10),new THREE.MeshStandardMaterial({color:0x293d4b,roughness:.8}));
+body.position.y=1.05;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshStandardMaterial({color:0xb58c70}));
+head.position.y=1.85;player.add(head);
 player.position.set(0,0,5);camera.position.set(0,2.2,8);
-let yaw=0,pitch=0,keys={},started=false,joyVec={x:0,y:0};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let yaw=0,pitch=0,keys={},started=!!window.__gameStarted,joyVec={x:0,y:0};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch=Math.max(-.45,Math.min(.4,pitch-e.movementY*.0015))}});
 const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyId=null;joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});function moveJoy(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joyVec={x:Math.cos(a)*len/42,y:Math.sin(a)*len/42};stick.style.transform=`translate(${joyVec.x*35}px,${joyVec.y*35}px)`}function endJoy(){joyId=null;joyVec={x:0,y:0};stick.style.transform=''}
 joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 let lookX=null;const look=document.querySelector('#look');look.addEventListener('pointerdown',e=>{lookX=e.clientX;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(lookX!==null){yaw-=(e.clientX-lookX)*.006;pitch=Math.max(-.4,Math.min(.35,pitch-(e.movementY||0)*.002));lookX=e.clientX}});look.addEventListener('pointerup',()=>lookX=null);
-document.querySelector('#start').onclick=()=>{started=true;document.querySelector('#intro').style.opacity='0';setTimeout(()=>document.querySelector('#intro').remove(),700);if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock()};
+document.querySelector('#start').onclick=()=>{started=true;window.__gameStarted=true;document.querySelector('#intro').style.opacity='0';setTimeout(()=>document.querySelector('#intro')?.remove(),700);if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock()};
 const clock=new THREE.Clock();let distance=0;
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);if(started){let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyVec.y;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyVec.x;let speed=(keys.shift?9:5)*dt;let dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;player.position.x+=dx;player.position.z-=dz;player.position.x=THREE.MathUtils.clamp(player.position.x,-8,8);player.position.z=Math.max(-175,Math.min(12,player.position.z));if(Math.abs(forward)+Math.abs(side)>.05)player.rotation.y=Math.atan2(dx,-dz);distance=Math.max(0,5-player.position.z);document.querySelector('#status').innerHTML='SECTOR 07 · NIGHT<br> SIGNAL: '+Math.min(100,Math.round(distance/1.5))+'%';}
 let target=new THREE.Vector3(player.position.x,1.55,player.position.z);let camDist=5.2;let desired=new THREE.Vector3(target.x-Math.sin(yaw)*camDist,target.y+1.0+pitch*3,target.z+Math.cos(yaw)*camDist);camera.position.lerp(desired,.12);camera.lookAt(target.x,target.y+.15,target.z-2);beacon.intensity=55+Math.sin(clock.elapsedTime*2)*15;orb.scale.setScalar(1+Math.sin(clock.elapsedTime*2)*.08);renderer.render(scene,camera)}
