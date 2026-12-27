@@ -13,7 +13,7 @@
 <script>
 (function(){
 const status=document.getElementById('status'),start=document.getElementById('start');
-function load(url,fail){const s=document.createElement('script');s.src=url;s.onload=()=>{if(window.BABYLON)boot();else fail()};s.onerror=fail;document.head.appendChild(s)}
+function load(url,fail,done){const s=document.createElement('script');s.src=url;s.onload=()=>{if(window.BABYLON){if(done)done();else boot()}else fail()};s.onerror=fail;document.head.appendChild(s)}
 function boot(){try{const B=window.BABYLON,canvas=document.getElementById('game'),engine=new B.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,powerPreference:'low-power'});engine.setHardwareScalingLevel(Math.max(1,devicePixelRatio/1.4));
 const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.018,.035,.05,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.007;scene.fogColor=new B.Color3(.09,.14,.17);
 const hemi=new B.HemisphericLight('sky',new B.Vector3(0,1,0),scene);hemi.intensity=.85;const sun=new B.DirectionalLight('moon',new B.Vector3(-.5,-1,.3),scene);sun.intensity=.65;
@@ -28,6 +28,14 @@ for(let z=0;z>-205;z-=35)for(let side of [-1,1]){let x=side*7.4,p=B.MeshBuilder.
 for(let i=0;i<18;i++){let r=cube('rubble',.4+Math.random()*.6,.14,.4,(Math.random()-.5)*11,.08,-Math.random()*190,concrete[i%3]);r.rotation.y=Math.random()*3}
 let tower=B.MeshBuilder.CreateCylinder('radio tower',{height:24,diameter:.8,tessellation:7},scene);tower.position.set(2,12,-218);tower.material=metal;let beacon=B.MeshBuilder.CreateSphere('beacon',{diameter:1.5},scene);beacon.position.set(2,25,-218);beacon.material=cyan;let beaconLight=new B.PointLight('beacon glow',beacon.position,scene);beaconLight.diffuse=new B.Color3(.1,1,.8);beaconLight.intensity=2;beaconLight.range=28;
 let player=new B.TransformNode('player',scene);player.position.set(0,0,4);let torso=B.MeshBuilder.CreateCapsule('survivor jacket',{height:1.25,radius:.31},scene);torso.parent=player;torso.position.y=1;torso.material=mat('jacket','#294553');let head=B.MeshBuilder.CreateSphere('head',{diameter:.44,segments:10},scene);head.parent=player;head.position.y=1.85;head.material=mat('skin','#98745e');let legs=[];for(let side of [-1,1]){let leg=B.MeshBuilder.CreateCapsule('leg',{height:.8,radius:.14},scene);leg.parent=player;leg.position.set(side*.17,.35,0);leg.material=mat('pants','#202c36');legs.push(leg)}
+const fallbackBody=[torso,head,...legs];
+// Replace the placeholder capsule with a textured tactical soldier model (CC0 asset).
+B.SceneLoader.ImportMeshAsync('', 'https://mint.gg/free-3d-models/download/', 'special-forces-soldier.glb', scene).then(result=>{
+ const soldierRoot=new B.TransformNode('realistic tactical soldier',scene);soldierRoot.parent=player;soldierRoot.scaling.setAll(.94);
+ result.meshes.forEach(mesh=>{if(!mesh.parent)mesh.parent=soldierRoot});
+ fallbackBody.forEach(mesh=>mesh.setEnabled(false));
+ status.textContent='تم تحميل شخصية الجندي الواقعية';
+}).catch(err=>{console.warn('Soldier model could not load:',err);status.textContent='تعذر تحميل الشخصية الخارجية — تعمل الشخصية الاحتياطية';});
 let cells=[],positions=[[-3,-48],[3,-112],[-2,-174]];positions.forEach((p,i)=>{let root=new B.TransformNode('cell',scene);root.position.set(p[0],1.1,p[1]);let core=B.MeshBuilder.CreatePolyhedron('energy cell',{type:1,size:.7},scene);core.parent=root;core.material=cyan;let ring=B.MeshBuilder.CreateTorus('cell ring',{diameter:1.5,thickness:.07},scene);ring.parent=root;ring.rotation.x=Math.PI/2;ring.material=cyan;cells.push({root,got:false})});
 let droneRoot=new B.TransformNode('patrol drone',scene),drone=B.MeshBuilder.CreateSphere('drone',{diameter:1.1,segments:10},scene);drone.parent=droneRoot;drone.material=danger;let droneLight=new B.PointLight('drone light',droneRoot.position,scene);droneLight.diffuse=new B.Color3(1,.1,.05);droneLight.intensity=.6;droneLight.range=8;
 let camera=new B.FreeCamera('follow',new B.Vector3(0,4,11),scene);scene.activeCamera=camera;let yaw=0,keys={},joyX=0,joyY=0,started=false,health=100,collected=0,lastHit=0,won=false;
@@ -48,6 +56,6 @@ let target=new B.Vector3(player.position.x,1.35,player.position.z),desired=new B
 engine.runRenderLoop(()=>scene.render());addEventListener('resize',()=>engine.resize());status.textContent='المدينة جاهزة — اضغط ابدأ اللعبة';
 }catch(err){status.textContent='خطأ في تشغيل 3D: '+err.message;start.disabled=false;start.textContent='إعادة المحاولة';start.onclick=()=>location.reload();}}
 function failed(){status.textContent='تعذر تحميل محرك 3D. جرّب فتح الرابط بإنترنت ثابت.';start.disabled=false;start.textContent='إعادة التحميل';start.onclick=()=>location.reload()}
-load('https://cdn.babylonjs.com/babylon.js',()=>load('https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js',failed));
+load('https://cdn.babylonjs.com/babylon.js',()=>load('https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js',failed,()=>load('https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js',failed,boot)),()=>load('https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js',failed,boot));
 })();
 </script></body></html>
