@@ -13,9 +13,12 @@
 <div class="cross"></div><div class="bottom">WASD <b>MOVE</b> &nbsp; MOUSE <b>LOOK</b> &nbsp; SHIFT <b>RUN</b></div><div class="status" id="status">SECTOR 07 · NIGHT<br> SIGNAL: SEARCHING</div>
 <div class="touch" id="joy"><div class="stick" id="stick"></div></div><div class="look" id="look"></div>
 <div class="intro" id="intro"><div class="panel"><div class="eyebrow">FIELD REPORT // 01</div><h1>THE CITY<br>WENT SILENT.</h1><p>Something is transmitting from the old district. Find the signal tower, explore the abandoned streets, and uncover what happened here.</p><p class="hint">Prototype build · Mobile and desktop controls · Headphones recommended</p><button id="start">ENTER THE DISTRICT</button></div></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8294a3);scene.fog=new THREE.FogExp2(0x8294a3,.018);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
