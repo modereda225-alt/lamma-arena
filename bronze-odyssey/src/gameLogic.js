@@ -1,0 +1,7 @@
+export const POWER_TILES=new Map([[4,"boost"],[11,"shield"],[17,"risk"],[24,"boost"],[31,"shield"],[37,"risk"]]);
+export function createGame(){return {turn:0,round:1,roll:null,winner:null,players:[{id:0,name:"أنت",color:"red",position:0,score:0,shield:false},{id:1,name:"الحارس",color:"blue",position:10,score:0,shield:false},{id:2,name:"الفارس",color:"green",position:20,score:0,shield:false},{id:3,name:"الظل",color:"violet",position:30,score:0,shield:false}]}}
+export const rollDie=()=>1+Math.floor(Math.random()*6);
+export function getLegalMoves(g,n){const p=g.players[g.turn];return [1].map(()=>{let steps=n,target=(p.position+steps)%40,boosted=false;if(POWER_TILES.get(target)==="boost"){steps+=2;target=(p.position+steps)%40;boosted=true}return {steps,target,boosted}})}
+export function applyMove(g,m){const n=structuredClone(g),p=n.players[n.turn];p.position=m.target;const tile=POWER_TILES.get(m.target);if(tile==="shield")p.shield=true;if(tile==="risk"){if(Math.random()>.5)p.score+=2;else p.position=(p.position+36)%40}for(const rival of n.players){if(rival.id!==p.id&&rival.position===p.position){if(rival.shield)rival.shield=false;else{rival.position=(rival.position+34)%40;p.score++}}}if(p.position===0)p.score++;if(p.score>=8)n.winner=p.id;n.roll=null;if(n.winner===null){n.turn=(n.turn+1)%4;if(n.turn===0)n.round++}return n}
+export function chooseBotMove(g,moves){return moves[0]}
+export const networking={connected:false,connect:async()=>({ok:false,reason:"No multiplayer server configured"}),send:()=>{}};
