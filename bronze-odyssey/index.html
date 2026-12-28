@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090b0d">
+  <meta name="description" content="Bronze Odyssey — a tactical 3D arena board game.">
+  <title>BRONZE ODYSSEY | ساحة التيجان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><div><b>BRONZE ODYSSEY</b><small data-i18n="subtitle">ساحة التيجان</small></div></div>
+      <div class="top-actions">
+        <button id="langBtn" class="glass-btn" aria-label="Change language">EN</button>
+        <button id="soundBtn" class="glass-btn" aria-label="Toggle sound">♫ <span data-i18n="sound">الصوت</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="game-layout">
+        <aside class="side-panel left-panel">
+          <div class="eyebrow" data-i18n="match">المواجهة الحالية</div>
+          <h1 data-i18n="arena">ساحة البرونز</h1>
+          <p class="muted" data-i18n="objective">اجمع التيجان، احمِ قطعك، واختر طريقك نحو النصر.</p>
+          <div class="turn-card">
+            <div class="turn-head"><span class="pulse"></span><span id="turnLabel">دورك الآن</span></div>
+            <div class="turn-player"><span id="turnDot" class="player-dot red"></span><strong id="turnName">أنت</strong></div>
+            <div class="turn-hint" id="turnHint">اضغط على النرد لبدء دورك</div>
+          </div>
+          <div class="score-list" id="scoreList"></div>
+          <div class="legend">
+            <div><i class="legend-dot boost"></i><span data-i18n="boost">اندفاع +2</span></div>
+            <div><i class="legend-dot shield"></i><span data-i18n="shield">درع حماية</span></div>
+            <div><i class="legend-dot risk"></i><span data-i18n="risk">اختصار محفوف بالخطر</span></div>
+          </div>
+        </aside>
+
+        <section class="arena-wrap">
+          <div class="arena-frame">
+            <div class="arena-topline"><span>SECTOR 04</span><span class="live"><i></i> LIVE MATCH</span></div>
+            <div id="scene-container" aria-label="3D game board"></div>
+            <div class="arena-vignette"></div>
+            <div class="arena-bottomline"><span>THE CROWN CIRCUIT</span><span id="roundLabel">ROUND 01</span></div>
+          </div>
+          <div class="mobile-turn">
+            <div class="mobile-turn-text"><b id="mobileTurnName">دورك الآن</b><small id="mobileHint">اضغط على النرد</small></div>
+            <button id="rollBtn" class="roll-button"><span class="dice-icon">⚄</span><span data-i18n="roll">ارمِ النرد</span></button>
+          </div>
+        </section>
+
+        <aside class="side-panel right-panel">
+          <div class="eyebrow" data-i18n="command">مركز القيادة</div>
+          <h2 data-i18n="yourMove">خطوتك التالية</h2>
+          <div class="dice-card">
+            <div class="dice-stage"><div id="diceValue" class="dice-value">?</div><div class="dice-glow"></div></div>
+            <button id="rollBtnDesk" class="roll-button"><span class="dice-icon">⚄</span><span data-i18n="roll">ارمِ النرد</span></button>
+            <p id="actionText" class="action-text">ارمِ النرد لتحديد حركتك.</p>
+          </div>
+          <div class="move-box">
+            <div class="move-title"><span data-i18n="availableMoves">الحركات المتاحة</span><span id="moveCount" class="count">0</span></div>
+            <div id="movesList" class="moves-list"><div class="empty-state">بانتظار رمية النرد...</div></div>
+          </div>
+          <div class="bottom-tools">
+            <button id="newGameBtn" class="secondary-btn" data-i18n="newGame">لعبة جديدة</button>
+            <button id="helpBtn" class="text-btn" data-i18n="howTo">طريقة اللعب</button>
+          </div>
+        </aside>
+      </section>
+      <footer><span>© 2026 BRONZE ODYSSEY</span><span>BUILT FOR THE ARENA <b>◆</b></span></footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal hidden">
+    <div class="modal-card"><button id="closeModal" class="modal-close">×</button><div class="eyebrow">FIELD MANUAL</div><h2 id="modalTitle">طريقة اللعب</h2><div id="modalBody"></div><button id="modalOk" class="roll-button">فهمت</button></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
